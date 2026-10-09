@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased;
+  }
+  ::selection {
+    background: rgba(34, 211, 238, 0.35);
+    color: #fff;
+  }
+  /* Subtle medical grid used behind the hero — clean clinical feel */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.14) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* ITEM 20 — visible keyboard focus.                                */
+  /* Radios/checkboxes previously had no focus outline at all (the     */
+  /* browser default is suppressed by the accent-* utilities). Applied  */
+  /* to everything, with a high-contrast cyan ring on the dark theme.   */
+  /* ---------------------------------------------------------------- */
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input[type="radio"]:focus-visible,
+  input[type="checkbox"]:focus-visible {
+    outline: 3px solid #22d3ee;
+    outline-offset: 2px;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* ITEM 19 — disclaimer / small-print text.                          */
+  /* Never smaller than 14px and never below WCAG AA. slate-300         */
+  /* (#cbd5e1) on the slate-950 page background measures ~13.2:1,       */
+  /* comfortably above the 4.5:1 minimum (the previous text-xs          */
+  /* text-slate-600 small print was ~2.6:1).                            */
+  /* ---------------------------------------------------------------- */
+  .disclaimer,
+  .small-print {
+    @apply text-sm leading-relaxed text-slate-300;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      color: #111 !important;
+    }
+  }
+}

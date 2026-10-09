@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://dfbd01f9a07b47e6a441740c35288364.ctonew.app/sitemap.xml
