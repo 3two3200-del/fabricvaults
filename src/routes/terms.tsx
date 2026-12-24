@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BRAND, COMPANY_NAME, CONTACT_EMAIL, siteUrl } from "~/lib/brand";
 import { SiteFooter } from "~/components/ui";
@@ -24,10 +25,10 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
 });
 
-function H({ children }: { children: React.ReactNode }) {
+function H({ children }: { children: ReactNode }) {
   return <h2 className="mt-8 text-lg font-bold text-slate-100">{children}</h2>;
 }
-function P({ children }: { children: React.ReactNode }) {
+function P({ children }: { children: ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-slate-300">{children}</p>;
 }
 

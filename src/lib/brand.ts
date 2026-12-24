@@ -30,7 +30,20 @@ export const CONTACT_EMAIL = "Gregorylawson3200@gmail.com";
  * The origin the owner can actually open. Used for absolute URLs in the sitemap,
  * robots.txt and Open Graph tags (relative OG URLs are not portable).
  */
-export const SITE_ORIGIN = "https://dfbd01f9a07b47e6a441740c35288364.ctonew.app";
+const FALLBACK_SITE_ORIGIN = "https://dfbd01f9a07b47e6a441740c35288364.ctonew.app";
+
+function readSiteOrigin(): string {
+  const fromVite =
+    typeof import.meta !== "undefined"
+      ? (import.meta.env?.VITE_SITE_ORIGIN as string | undefined)
+      : undefined;
+  const fromProcess =
+    typeof process !== "undefined" ? process.env.PUBLIC_SITE_ORIGIN : undefined;
+  const raw = (fromVite || fromProcess || FALLBACK_SITE_ORIGIN).trim();
+  return raw.replace(/\/+$/, "");
+}
+
+export const SITE_ORIGIN = readSiteOrigin();
 
 /** Absolute URL helper for meta tags. */
 export function siteUrl(path: string): string {

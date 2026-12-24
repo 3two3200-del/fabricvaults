@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BRAND, COMPANY_NAME, CONTACT_EMAIL, siteUrl } from "~/lib/brand";
 import { SiteFooter } from "~/components/ui";
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/privacy")({
 });
 
 /** Plain-language section heading. */
-function H({ children }: { children: React.ReactNode }) {
+function H({ children }: { children: ReactNode }) {
   return <h2 className="mt-8 text-lg font-bold text-slate-100">{children}</h2>;
 }
-function P({ children }: { children: React.ReactNode }) {
+function P({ children }: { children: ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-slate-300">{children}</p>;
 }
 
@@ -55,7 +56,7 @@ function PrivacyPage() {
 
         <H>Who we are</H>
         <P>
-          {COMPANY_NAME} builds {BRAND}, a webcam-based concussion screening aid and decision-support tool for
+          {COMPANY_NAME} operates {BRAND}, a webcam-based concussion screening aid and decision-support tool for
           licensed athletic trainers, team physicians, and people screening their own symptoms. You can reach us at{" "}
           <a className="font-semibold text-cyan-300 underline-offset-2 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
@@ -80,8 +81,8 @@ function PrivacyPage() {
 
         <H>Where your information goes</H>
         <P>
-          By default: nowhere. Results stay in your browser and, in the self-screen, in local browser storage on your
-          own device. If — and only if — you press the send button, the symptom ratings and red-flag answers you
+          By default: nowhere. Results stay in your browser on your own device. If — and only if — you press the send
+          button, the symptom ratings and red-flag answers you
           entered are transmitted to the {BRAND} engine API so it can compute the combined score, and nothing else is
           included: no name, no email, no camera data, no device identifiers, and no raw media. Nothing is sent
           automatically, and nothing is sent by merely using the tool.

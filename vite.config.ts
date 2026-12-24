@@ -36,7 +36,9 @@ export default defineConfig({
     }),
     // `src/routes/api/**` are JSON API handler modules (dispatched by serve.ts),
     // NOT client/SSR routes — keep them out of the route-tree generator.
-    tanstackStart({ routeFileIgnorePattern: "**/api/**" }),
+    // Match the `api` directory name: the generator tests this regex against
+    // each entry's basename, so a glob like `**/api/**` is invalid here.
+    tanstackStart({ router: { routeFileIgnorePattern: "^api$" } }),
     viteReact(),
   ],
 });

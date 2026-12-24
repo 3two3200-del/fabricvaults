@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { BRAND, siteUrl } from "~/lib/brand";
 
 const TITLE = `Page not found — ${BRAND}`;
@@ -7,8 +7,13 @@ const TITLE = `Page not found — ${BRAND}`;
  * Splat route: gives the 404 surface its own unique <title> and meta tags
  * (bug-list item 23). Without it an unmatched URL renders the root document and
  * inherits the root title, so "404" was not distinguishable per-route.
+ *
+ * `beforeLoad` throws `notFound()` so the HTTP status is 404 rather than 200.
  */
 export const Route = createFileRoute("/$")({
+  beforeLoad: () => {
+    throw notFound();
+  },
   head: () => ({
     meta: [
       { title: TITLE },

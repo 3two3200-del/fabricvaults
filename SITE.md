@@ -1,6 +1,6 @@
-# OcuCon — Serving & shipping notes
+# SafeNoggin — Serving & shipping notes
 
-OcuCon is a [TanStack Start](https://tanstack.com/start) app
+SafeNoggin is a [TanStack Start](https://tanstack.com/start) app
 (React + Vite + Tailwind), served on **port 3000** as the single public
 surface.
 

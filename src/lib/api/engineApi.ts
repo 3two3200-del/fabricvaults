@@ -376,9 +376,40 @@ export type GradeApiError = {
   body: { ok: false; error: { code: string; message: string; fields?: string[] } };
 };
 
+export type GradeApiBody = {
+  ok: true;
+  engine: string;
+  version: string;
+  schemaHash: string;
+  composite: number;
+  basis: string;
+  grade: number;
+  gradeLabel: string;
+  gradeTitle: string;
+  gradeInformationalOnly: boolean;
+  triageTriggered: boolean;
+  triggeredItems: string[];
+  overrideApplied: boolean;
+  override: { rule: string; effect: string; minGrade?: number; source: string; finding: string; reason: string } | null;
+  overrides: { rule: string }[];
+  protocolBasis: string;
+  noSameDayReturnPlay: boolean;
+  noSymptoms: boolean;
+  outcome: string;
+  outcomeLabel: string;
+  outcomeDetail: string | null;
+  seekCareAdvised: boolean;
+  seekCareReason: string | null;
+  seekCareItems: { key: string; label: string }[];
+  protocol: { id: string; title: string; summary: string; steps: string[] };
+  metrics: unknown[];
+  opticalComposite?: number;
+  symptomIndex?: number;
+};
+
 export type GradeApiSuccess = {
   ok: true;
-  body: ReturnType<typeof gradeToJson>;
+  body: GradeApiBody;
 };
 
 /** Coerce a triage field to a boolean: booleans pass through; the strings
@@ -726,7 +757,7 @@ export function gradeToJson(result: MergedAssessmentResult, hash: string) {
   };
   if (result.opticalComposite !== null) body.opticalComposite = result.opticalComposite;
   if (result.symptomIndex !== null) body.symptomIndex = result.symptomIndex;
-  return body;
+  return body as GradeApiBody;
 }
 
 /* ------------------------------------------------------------------ */

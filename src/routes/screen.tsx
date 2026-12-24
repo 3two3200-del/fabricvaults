@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   CONSUMER_RED_FLAGS,
@@ -12,7 +12,7 @@ import {
   type SymptomScores,
 } from "~/lib/mergedEngine";
 import { GRADE_SCHEME } from "~/lib/concussion";
-import { Chip, SiteFooter, StepBadge } from "~/components/ui";
+import { BrandMark, BrandWordmark, Chip, SiteFooter, StepBadge } from "~/components/ui";
 import { BRAND, siteUrl } from "~/lib/brand";
 
 const TITLE = `Self-screen — ${BRAND}`;
@@ -477,6 +477,7 @@ function ScreenRoute() {
                           key={v}
                           type="button"
                           aria-pressed={active}
+                          aria-label={`${item.label}: ${v} of ${SYMPTOM_SCALE.max}`}
                           onClick={() => setSymptoms((s) => ({ ...s, [item.key]: v as SymptomScores[SymptomKey] }))}
                           className={`h-10 rounded-lg border text-sm font-bold transition sm:h-9 ${
                             active
@@ -494,7 +495,10 @@ function ScreenRoute() {
             })}
           </div>
           <p className="mt-4 text-center text-xs font-semibold text-slate-400" aria-live="polite">
-            {ratedCount} of 22 rated — Continue disabled until 22 of 22 rated
+            {ratedCount} of 22 rated
+            {ratedCount < SYMPTOM_ITEMS.length
+              ? " — Continue stays disabled until every symptom is rated"
+              : " — ready to continue"}
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <button
@@ -949,11 +953,13 @@ function ScreenRoute() {
             <p className="text-sm font-bold text-slate-200">Cognitive battery</p>
             <Chip tone="slate">not scored — display-only</Chip>
           </div>
-          <p className="mt-2 font-mono text-sm text-slate-300">
-            Orientation {orientationScore}/3 · Immediate recall {immediateScore === null ? "—" : `${immediateScore}/5`} · Digits backward{" "}
-            {digitsScoreTotal}/4 · Delayed recall {delayedScore === null ? "—" : `${delayedScore}/5`} — Total{" "}
-            {cognitiveComplete ? cognitiveTotal : "—"}/17
-          </p>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm text-slate-300">
+            <span>Orientation {orientationScore}/3</span>
+            <span>Immediate recall {immediateScore === null ? "—" : `${immediateScore}/5`}</span>
+            <span>Digits backward {digitsScoreTotal}/4</span>
+            <span>Delayed recall {delayedScore === null ? "—" : `${delayedScore}/5`}</span>
+            <span>Total {cognitiveComplete ? cognitiveTotal : "—"}/17</span>
+          </div>
         </div>
         {/* Eye recap (display-only) */}
         <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
@@ -1079,21 +1085,17 @@ function Shell({
   step: number;
   title: string;
   showSteps?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div className="min-h-dvh bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800 bg-slate-950/90">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-          <a href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500 font-mono text-sm font-bold text-slate-950">
-              CS
-            </span>
-            <span className="text-lg font-bold tracking-tight">
-              Concussion<span className="text-cyan-400">Scope</span>
-              <span className="ml-2 rounded-full border border-slate-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Self-screen
-              </span>
+          <a href="/" className="flex items-center gap-2" aria-label={`${BRAND} home`}>
+            <BrandMark className="h-8 w-8" />
+            <BrandWordmark className="text-lg" />
+            <span className="rounded-full border border-slate-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Self-screen
             </span>
           </a>
           <a href="/" className="text-sm text-slate-400 transition hover:text-cyan-300">
@@ -1107,14 +1109,14 @@ function Shell({
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">
         {showSteps && (
-          <div className="mb-5 flex items-center gap-3 overflow-x-auto pb-1">
+          <div className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
             {STEP_LABELS.map((s, i) => (
-              <div key={s.n} className="flex shrink-0 items-center gap-3">
+              <div key={s.n} className="flex shrink-0 items-center gap-2 sm:gap-3">
                 <StepBadge n={s.n} active={i + 1 === step} done={i + 1 < step} />
-                <span className={`text-xs font-semibold ${i + 1 === step ? "text-slate-100" : "text-slate-600"}`}>
+                <span className={`text-[11px] font-semibold sm:text-xs ${i + 1 === step ? "text-slate-100" : "text-slate-600"}`}>
                   {s.label}
                 </span>
-                {i < STEP_LABELS.length - 1 && <span className="h-px w-4 bg-slate-700" />}
+                {i < STEP_LABELS.length - 1 && <span className="hidden h-px w-3 bg-slate-700 sm:block sm:w-4" />}
               </div>
             ))}
           </div>

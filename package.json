@@ -1,5 +1,5 @@
 {
-  "name": "team-site-template",
+  "name": "safenoggin",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -9,6 +9,9 @@
     "start": "bun run serve.ts",
     "publish": "bash ./publish.sh",
     "go-live": "bash ./go-live.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "bun scripts/engine-drift-check.ts",
+    "check": "bun run typecheck && bun run test && bun run build",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -20,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.18",
+    "@types/bun": "^1.5.0",
     "@types/node": "^25.3.0",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
