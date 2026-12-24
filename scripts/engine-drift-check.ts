@@ -33,7 +33,7 @@ import {
   symptomValueTo100,
   NO_SYMPTOMS_LABEL,
 } from "../src/lib/mergedEngine";
-import { gradeFromJson, engineData } from "../src/lib/api/engineApi";
+import { gradeFromJson, engineData, type GradeApiBody } from "../src/lib/api/engineApi";
 
 const NAMES = ["pupillary", "saccade", "pursuit", "convergence"] as const;
 const ALL_ZERO: Record<string, number> = {};
@@ -60,7 +60,7 @@ function check(label: string, ok: boolean, detail?: unknown) {
   }
 }
 
-function apiGrade(body: Record<string, unknown>) {
+function apiGrade(body: Record<string, unknown>): GradeApiBody {
   const r = gradeFromJson(body);
   if (!r.ok) throw new Error("API rejected valid input: " + JSON.stringify(r.body));
   return r.body;
@@ -435,19 +435,19 @@ check(
     pupilOnly.protocol.id === "emergency-referral" &&
     pupilOnly.protocolBasis === "pupil-abnormality-override" &&
     pupilOnly.overrideApplied === true &&
-    pupilOnly.override.rule === "pupil-abnormality" &&
-    pupilOnly.override.effect === "emergency-pathway" &&
-    pupilOnly.override.minGrade === 3 &&
+    pupilOnly.override?.rule === "pupil-abnormality" &&
+    pupilOnly.override?.effect === "emergency-pathway" &&
+    pupilOnly.override?.minGrade === 3 &&
     pupilOnly.noSameDayReturnPlay === true &&
     pupilOnly.gradeInformationalOnly === true &&
-    typeof pupilOnly.override.reason === "string" &&
-    (pupilOnly.override.reason as string).includes("unequal or absent"),
+    typeof pupilOnly.override?.reason === "string" &&
+    (pupilOnly.override?.reason ?? "").includes("unequal or absent"),
   pupilOnly,
 );
 const pupilAlias = apiGrade({ metrics: allSame(19), triage: { pupilsUnequalOrAbsent: true } });
 check(
   "item 3: triage.pupilsUnequalOrAbsent alias behaves identically",
-  pupilAlias.grade === 3 && pupilAlias.override.rule === "pupil-abnormality",
+  pupilAlias.grade === 3 && pupilAlias.override?.rule === "pupil-abnormality",
   pupilAlias,
 );
 
@@ -461,12 +461,12 @@ check(
   severeVisualSymptom.grade === 2 &&
     severeVisualSymptom.protocol.id === "removal-serial" &&
     severeVisualSymptom.overrideApplied === true &&
-    severeVisualSymptom.override.rule === "severe-visual-finding" &&
-    severeVisualSymptom.override.minGrade === 2 &&
+    severeVisualSymptom.override?.rule === "severe-visual-finding" &&
+    severeVisualSymptom.override?.minGrade === 2 &&
     severeVisualSymptom.noSameDayReturnPlay === true &&
-    severeVisualSymptom.override.source === "symptom-checklist" &&
-    (severeVisualSymptom.override.finding as string).includes("Blurred vision") &&
-    (severeVisualSymptom.override.finding as string).includes("5/6"),
+    severeVisualSymptom.override?.source === "symptom-checklist" &&
+    (severeVisualSymptom.override?.finding ?? "").includes("Blurred vision") &&
+    (severeVisualSymptom.override?.finding ?? "").includes("5/6"),
   severeVisualSymptom,
 );
 
@@ -479,9 +479,9 @@ check(
   "item 3: severe near-double-vision finding alone (composite 8) → Grade 2 minimum + reason names the rule",
   severeVisualReported.composite === 8 &&
     severeVisualReported.grade === 2 &&
-    severeVisualReported.override.rule === "severe-visual-finding" &&
-    severeVisualReported.override.source === "reported-sign" &&
-    (severeVisualReported.override.reason as string).includes("no same-day return to play") &&
+    severeVisualReported.override?.rule === "severe-visual-finding" &&
+    severeVisualReported.override?.source === "reported-sign" &&
+    (severeVisualReported.override?.reason ?? "").includes("no same-day return to play") &&
     severeVisualReported.noSameDayReturnPlay === true,
   severeVisualReported,
 );

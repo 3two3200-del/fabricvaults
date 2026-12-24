@@ -11,6 +11,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import handler from "./dist/server/server.js";
+import { engineApiFetch } from "./src/lib/api/engineApi.ts";
 
 const fetchHandler = handler as {
   fetch: (request: Request) => Response | Promise<Response>;
@@ -34,27 +35,38 @@ const toWebRequest = (req: IncomingMessage): Request => {
   } as RequestInit);
 };
 
+async function writeWebResponse(webRes: Response, res: ServerResponse): Promise<void> {
+  res.statusCode = webRes.status;
+  webRes.headers.forEach((value, key) => res.setHeader(key, value));
+  if (webRes.body) {
+    const reader = webRes.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+  }
+  res.end();
+}
+
 export default async function vercelHandler(
   req: IncomingMessage,
   res: ServerResponse
 ): Promise<void> {
   try {
-    const webRes = await fetchHandler.fetch(toWebRequest(req));
-    res.statusCode = webRes.status;
-    webRes.headers.forEach((value, key) => res.setHeader(key, value));
-    if (webRes.body) {
-      const reader = webRes.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        res.write(value);
-      }
-    }
-    res.end();
+    const webReq = toWebRequest(req);
+    const { pathname } = new URL(webReq.url);
+    // Same engine API as serve.ts. Vercel's filesystem handler owns static
+    // assets; unmatched routes (including /api/*) land here.
+    const webRes =
+      pathname === "/api" || pathname.startsWith("/api/")
+        ? await engineApiFetch(webReq)
+        : await fetchHandler.fetch(webReq);
+    await writeWebResponse(webRes, res);
   } catch (error) {
     // Log the detail server-side (captured by the host's function logs); never
     // return a stack trace to the public visitor of the site.
-    console.error("[team-site] SSR request failed", error);
+    console.error("[safenoggin] SSR request failed", error);
     res.statusCode = 500;
     res.setHeader("content-type", "text/plain");
     res.end("Internal Server Error");

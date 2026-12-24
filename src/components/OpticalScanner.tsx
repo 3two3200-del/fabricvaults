@@ -70,7 +70,7 @@ export function OpticalScanner({ onComplete }: Props) {
   const [flashOn, setFlashOn] = useState(false);
   const [dotVisible, setDotVisible] = useState(true);
   const [motion, setMotion] = useState(0);
-  const [showFeed, setShowFeed] = useState(false);
+  const [showFeed, setShowFeed] = useState(true);
   /** Visible "camera off" state — proof the stream is released, not just assumed. */
   const [cameraOff, setCameraOff] = useState(true);
 
@@ -305,7 +305,7 @@ export function OpticalScanner({ onComplete }: Props) {
             muted
             autoPlay
             aria-label="Live optical capture preview"
-            className={`aspect-[4/3] w-full object-cover ${state === "live" ? "" : "invisible"}`}
+            className={`aspect-[4/3] w-full object-cover ${state === "live" && showFeed ? "" : "invisible"}`}
           />
 
           {state === "live" && (
@@ -387,7 +387,7 @@ export function OpticalScanner({ onComplete }: Props) {
                 onClick={() => setShowFeed((v) => !v)}
                 className="rounded border border-slate-700 px-2 py-1 text-slate-400 transition hover:text-cyan-300"
               >
-                {showFeed ? "hide" : "show"} raw feed
+                {showFeed ? "hide" : "show"} camera preview
               </button>
             </div>
           </div>

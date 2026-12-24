@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   EMERGENCY_CRITERIA,
@@ -108,6 +108,7 @@ function AssessRoute() {
   const [mode, setMode] = useState<"webcam" | "manual">("webcam");
   const [manualKey, setManualKey] = useState(0);
   const [manualInputs, setManualInputs] = useState<ManualInputs | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   /* ----- ITEM 22: Back returns to the previous step; refresh resumes. ----- */
   const goTo = useCallback((next: Step) => {
@@ -160,18 +161,19 @@ function AssessRoute() {
       else setStep("triage");
     };
     window.addEventListener("popstate", onPop);
+    setHydrated(true);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !hydrated) return;
     try {
       const snapshot: Progress = { step, triage, metrics, mode, manualInputs };
       window.sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(snapshot));
     } catch {
       /* storage unavailable — URL param still carries the step */
     }
-  }, [step, triage, metrics, mode, manualInputs]);
+  }, [hydrated, step, triage, metrics, mode, manualInputs]);
 
   /* ----- ITEM 2: the camera is released whenever we leave the optical step. ----- */
   useEffect(() => {
@@ -674,7 +676,7 @@ function Shell({
   step: number;
   title: string;
   showSteps?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const steps = [
     { n: 1, label: "Emergency triage" },

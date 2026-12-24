@@ -1,4 +1,4 @@
-# OcuCon — Website
+# SafeNoggin — Website
 
 Sideline concussion & TBI decision-support platform (TanStack Start / React /
 Vite / Tailwind, fully client-side, served on port 3000).

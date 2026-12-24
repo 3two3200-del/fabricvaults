@@ -1,9 +1,8 @@
 # OcuCognitive Engine API
 
-Versioned JSON API that exposes OcuCon's **merged** grading engine to
+Versioned JSON API that exposes SafeNoggin's **merged** grading engine to
 external consumers (currently the Bolt-hosted concussion screening app at
-https://neurocheckpro.bolt.host, plus the consumer self-screen face planned for
-phase 2).
+https://neurocheckpro.bolt.host, plus the live consumer self-screen at `/screen`).
 
 **Engine version: `v2.0-pending-validation`** (Option 3 merge, phase 1 — engine +
 API only; no consumer UI changes in this phase).
@@ -36,10 +35,10 @@ re-implemented in the API layer.
 This site uses TanStack Start 1.168 (RSC build), which has no file-based API
 route mechanism (`createAPIFileRoute` is not part of this build). The API is
 therefore dispatched by the Bun server wrapper (`serve.ts`, the process that
-owns port 3000) to a framework-free handler module
-(`src/lib/api/engineApi.ts`) **before** static/SSR handling. The route modules
-under `src/routes/api/` document each endpoint and re-export the shared
-handler for any future framework wiring.
+owns port 3000) **and** by the Vercel function entry (`vercel-entry.ts`) to a
+framework-free handler module (`src/lib/api/engineApi.ts`) **before**
+static/SSR handling. The route modules under `src/routes/api/` document each
+endpoint and re-export the shared handler for any future framework wiring.
 
 ---
 

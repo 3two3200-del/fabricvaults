@@ -46,7 +46,8 @@ ENV_ARGS=()
 if [ -n "${DATABASE_URL:-}" ]; then ENV_ARGS=(-e "DATABASE_URL=$DATABASE_URL"); fi
 
 echo "==> deploying${VERCEL_SCOPE:+ (scope: $VERCEL_SCOPE)}"
-DEPLOY_OUT="$($VERCEL deploy --prebuilt --yes --token "$VERCEL_TOKEN" \
+# Prefer the env var over --token so the secret is not visible on the process list.
+DEPLOY_OUT="$(VERCEL_TOKEN="$VERCEL_TOKEN" $VERCEL deploy --prebuilt --yes \
   --name "$PROJECT_NAME" "${SCOPE_ARGS[@]}" "${ENV_ARGS[@]}" 2>&1)" || {
   printf '%s\n' "$DEPLOY_OUT" >&2
   exit 1
